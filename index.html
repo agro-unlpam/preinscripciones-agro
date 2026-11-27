@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preinscripciones 2027 · Agronomía UNLPam</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--tx:#1d2521;--mut:#5f6b64;--bd:#dde2dd;--ok:#2a9d8f;--lista:#e9a23b;--sin:#8d99ae;--acc:#2f6b4f;--up:#1f7a4d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121512;--card:#1b201c;--tx:#e8ede9;--mut:#9aa59d;--bd:#2c342e;--ok:#3cbfae;--lista:#f0b455;--sin:#9aa6bb;--acc:#6fcf9f;--up:#6fcf9f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121512;--card:#1b201c;--tx:#e8ede9;--mut:#9aa59d;--bd:#2c342e;--ok:#3cbfae;--lista:#f0b455;--sin:#9aa6bb;--acc:#6fcf9f;--up:#6fcf9f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.05rem;margin:0 0 12px}
+.sub{color:var(--mut);margin:4px 0 20px;font-size:.9rem}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.sec{margin-top:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.k .l{color:var(--mut);font-size:.8rem}.k .v{font-size:2rem;font-weight:650;line-height:1.15}
+.k .d{font-size:.8rem;color:var(--mut)}.d b{color:var(--up)}
+.k.fin .v{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:.78rem}
+.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--ok)}
+.hl{background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:700}th.hl{color:var(--tx)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;border:1px solid var(--bd);color:var(--mut)}
+.nov li{margin:4px 0}.vacio{color:var(--mut);font-size:.9rem}
+.cv{position:relative;height:280px}.cv.alto{height:340px}
+footer{margin-top:22px;color:var(--mut);font-size:.8rem}
+@media (max-width:560px){.k .v{font-size:1.6rem}th:nth-child(n+7),td:nth-child(n+7){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Preinscripciones 2027 · Facultad de Agronomía</h1>
+  <p class="sub">Universidad Nacional de La Pampa · Fuente: SIU Guaraní 3 · Actualizado el <b id="act"></b></p>
+
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="card sec"><h2>Detalle por carrera</h2><div style="overflow-x:auto"><table id="tCar"></table></div></div>
+
+  <div class="grid two sec">
+    <div class="card"><h2>Evolución diaria</h2><div class="cv"><canvas id="cEvo"></canvas></div><div id="evoNota" class="vacio"></div></div>
+    <div class="card"><h2>Estado por carrera</h2><div class="cv"><canvas id="cCar"></canvas></div></div>
+  </div>
+
+  <div class="grid two sec">
+    <div class="card"><h2>Novedades desde la última actualización</h2><div id="nov"></div></div>
+    <div class="card"><h2>Calidad de los datos</h2><ul class="nov" id="cal"></ul></div>
+  </div>
+
+  <div class="grid two sec">
+    <div class="card"><h2>Origen de la preinscripción</h2><div class="cv"><canvas id="cOri"></canvas></div></div>
+    <div class="card"><h2>Modalidad</h2><div class="cv"><canvas id="cMod"></canvas></div></div>
+  </div>
+
+  <div class="grid two sec">
+    <div class="card"><h2>Colegios de procedencia (top 10)</h2><div class="cv alto"><canvas id="cCol"></canvas></div><div id="colNota" class="vacio"></div></div>
+    <div class="card"><h2>Género</h2><div class="cv"><canvas id="cGen"></canvas></div></div>
+  </div>
+
+  <footer>Este tablero muestra solo datos agregados: no incluye nombres, DNI, correos ni teléfonos. «Preinscripciones» cuenta registros (una persona puede anotarse en más de una carrera); «Personas» cuenta DNI distintos.</footer>
+</div>
+<script>
+const D = {"actualizado": "27/11/2026 10:58", "kpis": {"registros": 877, "personas": 827, "procesadas": 496, "listas": 130, "sin_finalizar": 251, "pct": 0.5655644241733181, "delta": {"registros": 5, "personas": 5, "procesadas": 14, "listas": -8, "sin_finalizar": -1}}, "serie": [{"registros": 830, "personas": 784, "procesadas": 482, "listas": 103, "sin_finalizar": 245, "fecha": "2026-11-26", "por_carrera": {"Ingeniería Agronómica": 123, "Licenciatura en Administración de Negocios Agropecuarios": 166, "Tecnicatura Universitaria en Administración Agropecuaria": 395, "Tecnicatura en Gestión y Tecnología de Alimentos": 146}}, {"registros": 877, "personas": 827, "procesadas": 496, "listas": 130, "sin_finalizar": 251, "fecha": "2026-11-27", "por_carrera": {"Ingeniería Agronómica": 123, "Licenciatura en Administración de Negocios Agropecuarios": 174, "Tecnicatura Universitaria en Administración Agropecuaria": 428, "Tecnicatura en Gestión y Tecnología de Alimentos": 152}}], "carreras": [{"registros": 428, "personas": 419, "procesadas": 245, "listas": 72, "sin_finalizar": 111, "nombre": "Tecnicatura Universitaria en Administración Agropecuaria", "cod": "307", "modalidad": "A distancia", "pct": 0.572429906542056, "d_registros": 4}, {"registros": 174, "personas": 168, "procesadas": 95, "listas": 26, "sin_finalizar": 53, "nombre": "Licenciatura en Administración de Negocios Agropecuarios", "cod": "330", "modalidad": "A distancia", "pct": 0.5459770114942529, "d_registros": 0}, {"registros": 152, "personas": 143, "procesadas": 70, "listas": 28, "sin_finalizar": 54, "nombre": "Tecnicatura en Gestión y Tecnología de Alimentos", "cod": "390", "modalidad": "A distancia", "pct": 0.4605263157894737, "d_registros": 1}, {"registros": 123, "personas": 121, "procesadas": 86, "listas": 4, "sin_finalizar": 33, "nombre": "Ingeniería Agronómica", "cod": "301", "modalidad": "Presencial", "pct": 0.6991869918699187, "d_registros": 0}], "origen": [{"nombre": "Preinscripción", "n": 682}, {"nombre": "Autogestión", "n": 195}], "modalidad": [{"nombre": "A distancia", "n": 754}, {"nombre": "Presencial", "n": 123}], "genero": [{"nombre": "Femenino", "n": 547}, {"nombre": "Masculino", "n": 263}, {"nombre": "Sin dato", "n": 66}, {"nombre": "No Binario", "n": 1}], "colegios": [{"nombre": "ESCUELA AGROTECNICA DE SANTA ROSA", "n": 11}, {"nombre": "ESCUELA SECUNDARIA N°7", "n": 11}, {"nombre": "COLEGIO SECUNDARIO 9 DE JULIO", "n": 8}, {"nombre": "ESCUELA DE EDUCACIÓN SECUNDARIA Nº7", "n": 7}, {"nombre": "ESCUELA NORMAL CLEMENTE JOSÉ ANDRADA", "n": 7}, {"nombre": "COLEGIO UNIVERSITARIO LICEO INFORMATICO II", "n": 6}, {"nombre": "INSTITUTO TOAY DE ENSEÑANZA SECUNDARIA", "n": 6}, {"nombre": "ESCUELA DE EDUCACIÓN SECUNDARIA Nº5 DOMINGO FASTINO SARMIENTO", "n": 6}, {"nombre": "ESCUELA SECUNDARIA NRO. 3 DR. RENE GERONIMO FAVALORO", "n": 6}, {"nombre": "INSTITUTO JOSE MANUEL ESTRADA", "n": 6}], "colegios_sin_dato": 141, "novedades": {"desde": "27/11/2026 08:38", "altas": 5, "bajas": 0, "altas_por_carrera": [{"nombre": "Tecnicatura Universitaria en Administración Agropecuaria", "n": 4}, {"nombre": "Tecnicatura en Gestión y Tecnología de Alimentos", "n": 1}], "transiciones": [{"de": "Listas para procesar", "a": "Procesada", "n": 14}, {"de": "Sin finalizar por el aspirante", "a": "Listas para procesar", "n": 3}]}, "calidad": {"multi_carrera": 23, "repetidos": 26, "cuenta_duplicada": 9}};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = {ok:css('--ok'), lista:css('--lista'), sin:css('--sin'), acc:css('--acc'), mut:css('--mut'), bd:css('--bd')};
+Chart.defaults.color = C.mut; Chart.defaults.borderColor = C.bd; Chart.defaults.font.family = 'system-ui,Segoe UI,Roboto,sans-serif';
+const fm = n => n.toLocaleString('es-AR');
+const signo = d => d > 0 ? '+' + d : String(d);
+const dl = d => d == null ? '' : (d > 0 ? '<b>+' + fm(d) + '</b>' : d < 0 ? '<b>' + fm(d) + '</b>' : '±0') + ' desde la última';
+const corto = s => s.replace('Tecnicatura Universitaria en ','Tec. Univ. en ').replace('Tecnicatura en ','Tec. en ').replace('Licenciatura en ','Lic. en ');
+const palette = ['#2f6b4f','#e9a23b','#5b8def','#c0568a','#8d99ae','#3cbfae'];
+
+document.getElementById('act').textContent = D.actualizado;
+const K = D.kpis, dd = K.delta || {};
+const tiles = [
+ ['Preinscripciones', K.registros, dd.registros, ''], ['Personas distintas', K.personas, dd.personas, ''],
+ ['Procesadas', K.procesadas, dd.procesadas, 'fin'], ['Listas para procesar', K.listas, dd.listas, ''],
+ ['Sin finalizar', K.sin_finalizar, dd.sin_finalizar, ''], ['% procesadas', (K.pct*100).toFixed(1) + ' %', null, '']];
+document.getElementById('kpis').innerHTML = tiles.map(t =>
+  '<div class="card k ' + t[3] + '"><div class="l">' + t[0] + '</div><div class="v">' + (typeof t[1] === 'number' ? fm(t[1]) : t[1]) + '</div><div class="d">' + dl(t[2]) + '</div></div>').join('');
+
+const S = D.serie;
+const ult = S.length - 1, pocos = S.length <= 10;
+const etq = col => ({display:c => pocos || c.dataIndex === ult, align:'top', anchor:'end', offset:4, color:col, font:{weight:'bold',size:11}, formatter:v => fm(v)});
+new Chart('cEvo', {type:'line', plugins:[ChartDataLabels], data:{labels:S.map(s => s.fecha.split('-').reverse().slice(0,2).join('/')),
+  datasets:[{label:'Preinscripciones',data:S.map(s=>s.registros),borderColor:C.acc,backgroundColor:C.acc,tension:.25,datalabels:etq(C.acc)},
+            {label:'Procesadas',data:S.map(s=>s.procesadas),borderColor:C.ok,backgroundColor:C.ok,tension:.25,datalabels:etq(C.ok)},
+            {label:'Listas para procesar',data:S.map(s=>s.listas),borderColor:C.lista,backgroundColor:C.lista,tension:.25,datalabels:etq(C.lista)},
+            {label:'Sin finalizar',data:S.map(s=>s.sin_finalizar),borderColor:C.sin,backgroundColor:C.sin,tension:.25,datalabels:etq(C.sin)}]},
+  options:{maintainAspectRatio:false,layout:{padding:{top:18,right:12}},interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}}}});
+if (S.length < 3) document.getElementById('evoNota').textContent = 'La curva se completa con cada día que pasa (hoy hay ' + S.length + ' medición/es).';
+
+const Cs = D.carreras;
+const etqBar = col => ({display:c => c.dataset.data[c.dataIndex] > 0, color:col, font:{weight:'bold',size:11}, anchor:'center', align:'center', formatter:v => fm(v)});
+new Chart('cCar', {type:'bar', plugins:[ChartDataLabels], data:{labels:Cs.map(c=>corto(c.nombre)), datasets:[
+  {label:'Procesada',data:Cs.map(c=>c.procesadas),backgroundColor:C.ok,datalabels:etqBar('#0b1f1c')},
+  {label:'Listas para procesar',data:Cs.map(c=>c.listas),backgroundColor:C.lista,datalabels:etqBar('#2b1d00')},
+  {label:'Sin finalizar',data:Cs.map(c=>c.sin_finalizar),backgroundColor:C.sin,datalabels:etqBar('#10151f')}]},
+  options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},plugins:{legend:{position:'bottom'}}}});
+
+const fila = c => '<tr><td>' + c.nombre + '</td><td><span class="pill">' + c.modalidad + '</span></td><td class="hl">' + fm(c.registros) + '</td><td>' +
+  (c.d_registros == null ? '–' : signo(c.d_registros)) + '</td><td class="hl">' + fm(c.personas) + '</td><td>' + fm(c.procesadas) + '</td><td>' + fm(c.listas) + '</td><td>' + fm(c.sin_finalizar) +
+  '</td><td><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">' + (c.pct*100).toFixed(0) + ' %<div class="bar"><i style="width:' + (c.pct*100) + '%"></i></div></div></td></tr>';
+document.getElementById('tCar').innerHTML = '<tr><th>Carrera</th><th>Modalidad</th><th class="hl">Preinsc.</th><th>Cambio</th><th class="hl">Personas</th><th>Procesadas</th><th>Listas</th><th>Sin finalizar</th><th>% procesadas</th></tr>' +
+  Cs.map(fila).join('') +
+  '<tr><td><b>Total</b></td><td></td><td class="hl">' + fm(K.registros) + '</td><td>' + (dd.registros == null ? '–' : signo(dd.registros)) + '</td><td class="hl">' + fm(K.personas) + '</td><td><b>' + fm(K.procesadas) + '</b></td><td><b>' + fm(K.listas) + '</b></td><td><b>' + fm(K.sin_finalizar) + '</b></td><td><b>' + (K.pct*100).toFixed(0) + ' %</b></td></tr>';
+
+const N = D.novedades;
+if (!N.desde) {
+  document.getElementById('nov').innerHTML = '<p class="vacio">Primera medición: todavía no hay con qué comparar.</p>';
+} else {
+  let h = '<p class="vacio">Comparado con la medición del ' + N.desde + '.</p><ul class="nov"><li><b>' + N.altas + '</b> preinscripciones nuevas' +
+    (N.altas_por_carrera.length ? ': ' + N.altas_por_carrera.map(a => corto(a.nombre) + ' (' + a.n + ')').join(', ') : '') + '</li>';
+  h += N.transiciones.length ? N.transiciones.map(t => '<li><b>' + t.n + '</b> pasaron de «' + t.de + '» a «' + t.a + '»</li>').join('') : '<li>Ningún cambio de estado</li>';
+  if (N.bajas) h += '<li><b>' + N.bajas + '</b> preinscripciones ya no figuran en el reporte</li>';
+  document.getElementById('nov').innerHTML = h + '</ul>';
+}
+
+const Q = D.calidad;
+document.getElementById('cal').innerHTML = '<li><b>' + Q.multi_carrera + '</b> personas están preinscriptas en más de una carrera.</li><li><b>' + Q.repetidos +
+  '</b> preinscripciones están cargadas más de una vez en la misma carrera.</li><li><b>' + Q.cuenta_duplicada + '</b> registros figuran con «cuenta duplicada».</li><li><b>' + fm(K.listas) + '</b> preinscripciones están listas para que la Facultad las procese.</li>';
+
+const dona = (id, arr) => {
+  const total = arr.reduce((t, a) => t + a.n, 0);
+  return new Chart(id, {type:'doughnut', plugins:[ChartDataLabels],
+    data:{labels:arr.map(a=>a.nombre),datasets:[{data:arr.map(a=>a.n),backgroundColor:palette,borderWidth:0}]},
+    options:{maintainAspectRatio:false,cutout:'50%',plugins:{legend:{position:'bottom'},
+      tooltip:{callbacks:{label:c => ' ' + c.label + ': ' + fm(c.parsed) + ' (' + (c.parsed/total*100).toFixed(1) + ' %)'}},
+      datalabels:{color:'#fff',font:{weight:'bold',size:12},display:c => c.dataset.data[c.dataIndex]/total >= 0.03,
+        formatter:v => (v/total*100).toFixed(1).replace('.', ',') + ' %'}}}});
+};
+dona('cOri', D.origen); dona('cMod', D.modalidad); dona('cGen', D.genero);
+new Chart('cCol', {type:'bar', data:{labels:D.colegios.map(c=>c.nombre.length>34?c.nombre.slice(0,33)+'…':c.nombre),datasets:[{data:D.colegios.map(c=>c.n),backgroundColor:C.acc}]}, options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+document.getElementById('colNota').textContent = D.colegios_sin_dato + ' preinscripciones no informan colegio.';
+</script>
+</body>
+</html>
